@@ -210,3 +210,580 @@ Les « smoke tests » peuvent être utiles juste après la création d'un build 
 ##### 9. Tests de régression
 
 Les tests de régression permettent de vérifier si les nouvelles fonctionnalités cassent ou dégradent les fonctionnalités. Les tests d'intégrité peuvent servir à vérifier les menus, les fonctions et les commandes au niveau de la surface, lorsque le temps manque pour effectuer un test de régression complet.
+
+
+
+# Composer
+
+Site officiel: [https://getcomposer.org/](https://getcomposer.org/)
+
+## Introduction 
+
+Composer est un outil de gestion des dépendances en PHP. Il vous permet de déclarer les bibliothèques dont dépend votre projet et de les gérer (installer/mettre à jour) pour vous.
+
+## Installation de Composer
+
+### Sur Linux
+
+1. Télécharger le fichier exécutable de composer
+
+```
+wget https://getcomposer.org/installer
+```
+2. Exécuter ce fichier avec la commande
+
+```
+php ./installer
+```
+
+### Sur Windows
+
+Télécharger le fichier executable [https://getcomposer.org/Composer-Setup.exe](https://getcomposer.org/Composer-Setup.exe
+)
+
+### Vérification de la version installé
+
+Linux
+
+```
+php composer.phar -v
+```
+
+Windows
+
+```
+C:\Users\username>composer -V
+```
+
+## Gestion des dépendances
+
+Composer n'est pas un gestionnaire de paquets au même titre que Yum ou Apt. Certes, il gère les paquets ou bibliothèques, mais il les gère projet par projet, en les installant dans un répertoire (par exemple vendor) à l'intérieur de votre projet. Par défaut, il n'installe rien globalement. Il s'agit donc d'un gestionnaire de dépendances.
+
+À supposer que :
+1. Vous avez un projet qui dépend d’un certain nombre de bibliothèques.
+2. Certaines de ces bibliothèques dépendent d’autres bibliothèques.
+
+Composer :
+1. Vous permet de déclarer les bibliothèques dont vous dépendez.
+2. Détermine quelles versions de quels packages peuvent et doivent être installées, et les installe (ce qui signifie qu'il les télécharge dans votre projet).
+3. Vous pouvez mettre à jour toutes vos dépendances en une seule commande.
+
+## Utilisation de base
+
+### composer.json: Configuration du projet
+
+Pour commencer à utiliser **Composer** dans votre projet, il vous suffit de créer un fichier composer.json. Ce fichier décrit les dépendances de votre projet et peut contenir d'autres métadonnées. Il doit généralement se trouver dans le répertoire racine de votre projet. 
+
+### le mot clé *require*
+
+La première chose à spécifier dans le fichier composer.json est la clé **require**. Vous indiquez à Composer de quels packages dépend votre projet.
+
+```
+{
+    "require": {
+        "monolog/monolog": "2.0.*"
+    }
+}
+```
+
+Comme illustré, **require** utilise un objet associant les noms des paquets (comme monolog/monolog) à leurs contraintes de version (par exemple 1.0.*).
+
+Composer s'appuie sur ces informations pour trouver les fichiers correspondants dans les dépôts de paquets configurés (via la clé *repositories*), ou sur Packagist.org, le dépôt par défaut.
+
+Dans l'exemple donné, puisque aucun dépôt personnalisé n'est déclaré dans composer.json, Composer suppose que monolog/monolog est disponible sur [Packagist.org](https://packagist.org).
+
+### Noms des packages
+
+Le nom du paquet est composé du nom du fournisseur et du nom du projet. Ces noms sont souvent identiques ; le nom du fournisseur sert uniquement à éviter les conflits de noms. Par exemple, il permet à deux personnes différentes de créer une bibliothèque nommée json. L'une peut être nommée , `igorw/json` tandis que l'autre `seldaek/json`.
+
+### Installation des dépendances
+
+Pour installer initialement les dépendances définies pour votre projet, vous devez exécuter la commande `update`.
+
+```
+php composer.phar update
+```
+Cela obligera Composer à faire deux choses :
+- Elle résout toutes les dépendances répertoriées dans votre fichier composer.json et écrit tous les packages et leurs versions exactes dans le fichier composer.lock, verrouillant le projet sur ces versions spécifiques. Vous devez valider le fichier composer.lock dans le dépôt de votre projet afin que tous les collaborateurs du projet soient verrouillés sur les mêmes versions des dépendances. C'est le rôle principal de la commande `update`.
+- La commande est ensuite exécutée implicitement est `install`. Les fichiers des dépendances sont alors téléchargés dans le répertoire **vendor** de votre projet (ce répertoire vendor est l'emplacement habituel pour tout code tiers d'un projet). Dans notre exemple ci-dessus, les fichiers sources de Monolog se trouveraient dans vendor/monolog/monolog/. Monolog ayant une dépendance sur psr/log, les fichiers de ce package se trouvent également dans vendor/.
+
+### Installation à partir de composer.lock
+
+S'il existe déjà un fichier *composer.lock* dans le dossier du projet, cela signifie que vous avez déjà exécuté la commande `update` ou que quelqu'un d'autre sur le projet l'a exécuté et a validé le fichier *composer.lock* dans le projet (ce qui est bien).
+
+Quoi qu'il en soit, l'exécution de la commande `install` lorsqu'un fichier *composer.lock* est présent résout et installe toutes les dépendances listées dans *composer.json*, mais Composer utilise les versions exactes listées dans *composer.lock* afin de garantir la cohérence des versions des packages pour tous les utilisateurs de votre projet. Ainsi, vous disposerez de toutes les dépendances requises par votre fichier composer.json, mais elles ne seront peut-être pas toutes aux dernières versions disponibles (certaines des dépendances listées dans le fichier *composer.lock* peuvent avoir publié des versions plus récentes depuis sa création). Ceci est intentionnel, afin d'éviter que votre projet ne soit interrompu par des modifications inattendues des dépendances.
+
+Ainsi, après avoir récupéré les nouvelles modifications de votre référentiel, il est recommandé d'exécuter un `composer install` pour vous assurer que le répertoire du fournisseur est synchronisé avec votre fichier `composer.lock`.
+
+```
+php composer.phar install
+```
+
+Il est aussi possible d'installer directement un package en *ligne de commande* et composer se chargera de l'ajouter dans le fichier composer.lock automatiquement. Exemple d'installation du package 
+
+```
+./composer.phar require "squizlabs/php_codesniffer=*"
+```
+
+### require vs require-dev
+
+- require : Liste les dépendances essentielles au fonctionnement de l'application en production.
+- require-dev : Liste les dépendances utiles uniquement en développement (tests, qualité de code, outils CLI).
+
+#### Quand utiliser require ou require-dev ?
+
+Le choix entre require et require-dev dépend de l’utilité du package dans le cycle de vie de votre application. Voici comment bien les distinguer :
+
+1.  Utilisez `require` pour les dépendances indispensables en production
+
+Cette section doit contenir toutes les librairies et extensions nécessaires au bon fonctionnement de votre application en environnement réel. Par exemple :
+- Les frameworks (Laravel, Symfony, etc.)
+- Les drivers de base de données (MySQL, PostgreSQL, Redis)
+- Les librairies tierces critiques (Guzzle pour les requêtes HTTP, Monolog pour les logs)
+- Les extensions PHP obligatoires (ext-json, ext-pdo, etc.)
+
+Si votre application ne peut pas s’exécuter sans un package, il doit figurer dans require.
+
+2. Utilisez `require-dev` pour les outils de développement et de test
+
+Cette section regroupe les dépendances utiles uniquement pendant le développement, mais qui ne doivent pas être déployées en production. Par exemple :
+
+- Les outils de tests (PHPUnit, Pest)
+- Les analyseurs de code statique (PHPStan, Psalm)
+- Les formateurs et linters (PHP_CodeSniffer, PHP-CS-Fixer)
+- Les outils de débogage (Laravel Telescope, Symfony VarDumper)
+- Les générateurs de documentation (PHPDocumentor)
+
+Ces packages aident à améliorer la qualité du code, mais ne sont pas nécessaires une fois l’application déployée.
+
+**Bonnes pratiques**
+
+- En production, toujours utiliser:
+
+  ```
+  php composer.phar install --no-dev  # Ignore require-dev
+  ```
+  
+- En développement, installer tout:
+
+  ```
+  php composer.phar install
+  ```
+
+**Exemple de contenu du fichier *composer.json* avec cette séparation:
+
+```
+{
+    "require": {
+        "laravel/framework": "^10.0",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0",
+        "squizlabs/php_codesniffer": "^3.0"
+    }
+}
+```
+
+### Mise à jour des dépendances vers leurs dernières versions
+
+Comme mentionné précédemment, le fichier *composer.lock* vous empêche d'obtenir automatiquement les dernières versions de vos dépendances. Pour les mettre à jour, utilisez la commande `update` . Cela récupérera les dernières versions correspondantes (selon votre fichier composer.json) et mettra à jour le fichier de verrouillage avec les nouvelles versions.
+
+```
+php composer.phar update
+```
+Si vous souhaitez uniquement installer, mettre à niveau ou supprimer une dépendance, vous pouvez la lister explicitement comme argument :
+
+```
+php composer.phar update monolog/monolog [...]
+```
+
+### Chargement automatique
+
+Pour les bibliothèques spécifiant des informations de chargement automatique, Composer génère un fichier `vendor/autoload.php`. Vous pouvez inclure ce fichier et commencer à utiliser les classes fournies par ces bibliothèques sans effort supplémentaire :
+
+```
+require __DIR__ . '/vendor/autoload.php';
+
+$log = new Monolog\Logger('name');
+$log->pushHandler(new Monolog\Handler\StreamHandler('app.log', Monolog\Logger::WARNING));
+$log->warning('Foo');
+```
+
+Vous pouvez même ajouter votre propre code au chargeur automatique en ajoutant un champ autoload à *composer.json*.
+
+```
+{
+    "autoload": {
+        "psr-4": {"Acme\\": "src/"}
+    }
+}
+```
+Composer enregistrera un chargeur automatique PSR-4 pour l'espace de noms `Acme`.
+
+Après avoir ajouté le champ autoload, vous devez réexécuter cette commande :
+
+```
+php composer.phar dump-autoload
+```
+Cette commande régénérera le fichier *vendor/autoload.php*. 
+
+### Comment désinstaller un package
+
+Pour désinstaller un package on utilise la commande `composer remove`. Cette commande désinstalle le package et le supprime des dépendances du projet. Elle met donc à jour le dossier vendor ainsi que les fichiers composer.json et composer.lock.
+
+**Exemple**
+
+```
+php composer.phar remove laravel/sanctum
+```
+
+Si certains packages avaient été installés comme dépendances au package supprimé, ils seront également supprimés automatiquement avec celui-ci.
+
+Si on ne souhaite pas que composer.lock soit mise à jour, on utilise l'option `--no-update`.
+
+Une autre possibilité de désinstaller manuellement un package c'est de le supprimer du fichier *composer.json* puis exécuter la commande `composer update`.
+ 
+### Afficher les packages installés
+
+```
+php composer.phar show
+```
+
+# Static Tests
+
+
+## PHP_CodeSniffer
+
+GitHub repo: [https://github.com/PHPCSStandards/PHP_CodeSniffer/](https://github.com/PHPCSStandards/PHP_CodeSniffer/)
+
+### Introduction 
+
+PHP_CodeSniffer est un outil de développement essentiel pour les programmeurs PHP qui veulent maintenir un code propre et conforme aux standards.
+
+PHP_CodeSniffer est un ensemble de deux scripts PHP principaux :
+1. `phpcs` - Analyse le code PHP, JavaScript et CSS pour détecter les violations de standards de codage
+2. `phpcbf` - PHP Code Beautifier and Fixer, qui peut corriger automatiquement de nombreuses violations
+
+### Installation 
+
+Si on utilise composer, on peut installer PHP_CodeSniffer avec la commande suivante
+
+```
+composer require --dev "squizlabs/php_codesniffer=*"
+```
+
+Ou on peut directement l'inclure dans le fichier composer.json
+
+```
+{
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.0"
+    }
+}
+```
+
+Après installation, on sera en mesure d'exécuter phpcs et phpcbf à partir du repertoire vendor/bin
+
+```
+./vendor/bin/phpcs -h
+./vendor/bin/phpcbf -h
+```
+Ces commandes affichents la documentation pour chaque outil.
+
+### Usage basic
+
+#### phpcs
+
+Le standard de codage par défaut utilisé par PHP_CodeSniffer est le standard PEAR. Pour vérifier un fichier par rapport au standard PEAR, il suffit de spécifier l'emplacement du fichier. 
+
+##### Vérifier un fichier
+
+Exemple d'utilisation :
+
+```
+phpcs chemin/vers/votre/fichier.php
+```
+
+##### Vérifier tous les fichiers d'un dossier
+
+Si vous souhaitez vérifier un répertoire entier, vous pouvez spécifier l'emplacement du répertoire au lieu d'un fichier.
+
+Exemple: 
+
+```
+phpcs chemin/vers/votre/repertoire/
+```
+
+Cela analysera tous les fichiers PHP dans le répertoire et ses sous-répertoires, en signalant les éventuelles violations des normes de codage PEAR.
+
+##### Vérification basée sur un standard
+
+Si vous souhaitez vérifier votre code par rapport au **standard PSR-12**, utilisez l'argument en ligne de commande `--standard` :
+
+```
+phpcs --standard=PSR12 chemin/vers/votre/fichier.php
+```
+
+Lire les détails sur la documentation officiel des standards [https://www.php-fig.org/psr/](https://www.php-fig.org/psr/)
+
+Nous avons les standards les plus utilisés suivants:
+- PSR-1
+- PSR-12
+- PSR-2
+- PEAR
+
+##### Affichage des informations de progression
+
+Par défaut, PHP_CodeSniffer s'exécute silencieusement et n'affiche le rapport d'erreurs et d'avertissements qu'à la fin. Si vous analysez un grand nombre de fichiers, l'attente peut être longue avant de voir les résultats.
+
+Pour suivre l'avancement en temps réel, vous pouvez activer :
+
+1. Mode Progression (-p)
+
+Ce mode affiche un caractère par fichier analysé :
+- `.` = Fichier valide (aucune erreur)
+- `E` = Erreur(s) détectée(s)
+- `W` = Avertissement(s) détecté(s)
+
+Commande
+
+```
+phpcs -p --standard=PSR12 chemin/vers/repertoire/
+```
+Exemple de sortie :
+
+```
+...E.W..E
+```
+
+2. Mode Verbose (-v)
+
+Ce mode affiche le nom de chaque fichier pendant l'analyse, avec un résumé des problèmes.
+
+Commande:
+
+```
+phpcs -v --standard=PSR12 chemin/vers/repertoire/
+```
+
+Exemple de sortie :
+
+```
+Checking /chemin/fichier1.php [OK]  
+Checking /chemin/fichier2.php (ERROR: 2, WARNING: 1)
+```
+
+#### Affichage de la liste des standards installés
+
+PHP_CodeSniffer peut afficher la liste des standards de codage installés, ce qui vous permet de spécifier correctement le standard à utiliser pour vos tests. Vous pouvez obtenir cette liste en utilisant l'argument -i en ligne de commande :
+
+```
+phpcs -i
+```
+
+#### phpcbf
+
+PHP_CodeSniffer peut corriger automatiquement de nombreuses erreurs et avertissements. L'outil PHP Code Beautifier and Fixer (phpcbf) peut être utilisé à la place de phpcs pour générer et appliquer automatiquement ces corrections.
+
+Rapports à l'écran (comme les rapports complets, résumés ou détaillés) affichent le nombre d'erreurs et d'avertissements détectés. Lorsque des problèmes peuvent être corrigés automatiquement par phpcbf, cela est indiqué dans le rapport par des marquages `[x]` :
+
+Exemple de sortie avec la correction automatique possible:
+
+```
+$ phpcs /path/to/code/myfile.php
+
+FILE: /path/to/code/myfile.php
+--------------------------------------------------------------------------------
+FOUND 5 ERRORS AFFECTING 4 LINES
+--------------------------------------------------------------------------------
+ 2 | ERROR | [ ] Missing file doc comment
+ 3 | ERROR | [x] TRUE, FALSE and NULL must be lowercase; expected "false" but
+   |       |     found "FALSE"
+ 5 | ERROR | [x] Line indented incorrectly; expected at least 4 spaces, found 1
+ 8 | ERROR | [ ] Missing function doc comment
+ 8 | ERROR | [ ] Opening brace should be on a new line
+--------------------------------------------------------------------------------
+PHPCBF CAN FIX THE 2 MARKED SNIFF VIOLATIONS AUTOMATICALLY
+--------------------------------------------------------------------------------
+```
+
+#### Utilisation de base
+
+```
+phpcbf --standard=PSR12 chemin/vers/votre/fichier.php
+```
+
+ou pour un répertoire entier: 
+
+```
+phpcbf --standard=PSR12 chemin/vers/votre/repertoire/
+```
+----------------------------------------------------------
+
+
+## PHPStan
+
+Logo sur le repo:
+
+<img width="600" height="600" alt="phpstan" src="https://github.com/user-attachments/assets/8406f2b2-b472-4831-9d0e-c79abacbce19" />
+
+PHPStan se concentre sur la détection d'erreurs dans votre code sans avoir besoin de l'exécuter. Il identifie toute une catégorie de bugs avant même que vous n'écriviez des tests pour le code.
+
+### Installation 
+
+Avec composer:
+
+```
+composer require --dev phpstan/phpstan
+```
+ou avec le fichier *composer.json*:
+
+```
+{
+    "require-dev": {
+        "phpstan/phpstan": "^1.0",
+    }
+}
+```
+
+### Utilisation de base
+
+Pour analyser votre codebase avec PHPStan, vous devez utiliser la commande `analyze` et cibler les répertoires appropriés. Par exemple, si vos classes se trouvent dans les répertoires `src` et `tests`, vous pouvez exécuter PHPStan de cette manière :
+
+```
+phpstan analyse src tests
+```
+
+ou
+
+```
+phpstan analyze src tests
+```
+
+PHPStan va probablement trouver quelques erreurs, mais ne vous inquiétez pas, votre code est peut-être correct. Les erreurs courantes lors de la première exécution sont généralement :
+
+- Des arguments supplémentaires passés aux fonctions (par exemple, une fonction nécessite deux arguments, mais le code en passe trois).
+
+- Des arguments supplémentaires dans les fonctions print/sprintf (par exemple, la chaîne de format contient un seul emplacement, mais le code passe deux valeurs à remplacer).
+
+- Des erreurs évidentes dans du code mort (inutilisé).
+
+- Des symboles inconnus, comme une « classe introuvable ».
+
+Par défaut, PHPStan n'exécute que les vérifications les plus basiques. 
+
+Les Rule Levels permettent d'activer des analyses plus strictes.
+
+### Option --level
+
+Si votre code n’est pas encore conforme aux typages stricts de PHPStan, pas de panique ! PHPStan propose 11 niveaux de vérification (de 0 à 10) pour adapter l’analyse :
+
+- Niveau 0 → Vérifications basiques (idéal pour commencer)
+- Niveau 10 → Analyse la plus stricte (typage précis, règles avancées)
+
+Voici comment utiliser cette commande:
+
+```
+phpstan analyse -l 1 src/
+```
+
+ou
+
+```
+phpstan analyse --level=1 src/
+```
+
+Lien vers la documentation complète: [https://phpstan.org/user-guide/getting-started](https://phpstan.org/user-guide/getting-started)
+
+
+## Psalm
+
+### Introduction
+
+
+### Installation 
+La dernière version exige une version de php >= PHP 8.2 
+```
+php composer.phar require --dev vimeo/psalm
+```
+
+Après l'installation de psalm, il faut générer le fichier de configuration avec la commande suivante:
+
+```
+./vendor/bin/psalm --init
+```
+
+Psalm analysera votre projet et déterminera un niveau d'erreur approprié pour votre code base.
+
+Ensuite, exécutez Psalm avec la commande suivante :
+
+```
+./vendor/bin/psalm --no-cache
+```
+
+### Configuration
+
+Par défaut, Psalm utilise un fichier de configuration psalm.xml pour analyser votre codebase. Voici un exemple minimal et comment l’améliorer pour une analyse optimisée :
+
+```
+<?xml version="1.0"?>
+<psalm
+    errorLevel="3"
+    xmlns="https://getpsalm.org/schema/config"
+>
+    <projectFiles>
+        <directory name="src" /> <!-- Dossier à analyser -->
+    </projectFiles>
+</psalm>
+```
+
+**Explications :**
+
+- `errorLevel` (1 à 8) : Contrôle la sévérité des erreurs (1 = strict, 8 = permissif).
+- `<projectFiles>` : Liste des dossiers/fichers analysés (ex: src/).
+
+Exemple plus avancé:
+
+```
+<?xml version="1.0"?>
+<psalm
+    errorLevel="3"
+    resolveFromConfigFile="true"
+    xmlns="https://getpsalm.org/schema/config"
+>
+    <projectFiles>
+        <directory name="src" /> <!-- Code principal -->
+        <ignoreFiles>
+            <directory name="vendor" /> <!-- Exclure les dépendances -->
+            <directory name="tests" />  <!-- Exclure les tests (optionnel) -->
+        </ignoreFiles>
+    </projectFiles>
+
+    <plugins>
+        <pluginClass class="Psalm\PhpUnitPlugin\Plugin" /> <!-- Support PHPUnit -->
+    </plugins>
+
+    <issueHandlers>
+        <MissingReturnType errorLevel="5" /> <!-- Rend certaines vérifications plus flexibles -->
+    </issueHandlers>
+</psalm>
+```
+
+Plus des détails sur le site officiel : [https://psalm.dev/docs/running_psalm/configuration/](https://psalm.dev/docs/running_psalm/configuration/)
+
+## Audit de sécurité avec composer
+
+Certains outils de tests statiques permettent d'auditer les packages installer pour trouver des vulnérabilités en termes de sécurités en consultant les bases des données des vulnérabilités connues. Ici nous allons considérer utiliser composer qui intègre un outils:
+
+Nous allons installer volontairement une version du package avec les vulnérabilités connues, en installant aussi toutes ses dépendances :
+
+```
+composer require guzzlehttp/guzzle:6.5.4 --with-all-dependencies -W
+```
+
+Après l'installation, nous lançons la commande d'audit ci-dessous :
+
+```
+composer audit
+```
