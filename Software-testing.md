@@ -81,8 +81,7 @@ Ce tableau montre que plus l’erreur est découverte tard, plus elle coûte che
 
 Voici un diagramme qui illustre cette idée:
 
-![error_temps_cout](https://github.com/user-attachments/assets/85d2d1a5-de94-4827-83b4-fb59c17565ea)
-
+<img width="1401" height="793" alt="error_temps_cout" src="https://github.com/user-attachments/assets/a53d2de4-49b0-4cd6-ae53-64dfb3ef53ef" />
 
 #### Importance du test logiciel rigoureux
 
@@ -626,7 +625,10 @@ phpcbf --standard=PSR12 chemin/vers/votre/repertoire/
 
 Logo sur le repo:
 
-<img width="600" height="600" alt="phpstan" src="https://github.com/user-attachments/assets/8406f2b2-b472-4831-9d0e-c79abacbce19" />
+
+<img width="600" height="600" alt="phpstan" src="https://github.com/user-attachments/assets/4f5792b5-d9a9-4251-9ced-4503f5a5a6ea" />
+
+
 
 PHPStan se concentre sur la détection d'erreurs dans votre code sans avoir besoin de l'exécuter. Il identifie toute une catégorie de bugs avant même que vous n'écriviez des tests pour le code.
 
